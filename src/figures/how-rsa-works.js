@@ -2,7 +2,7 @@
 // Every number is computed in the browser with BigInt. The example key (p = 61, q = 53,
 // e = 17, d = 2753) is the textbook one from Wikipedia's RSA article. Fig 3 times its
 // trial division live, so its counts are real and its millisecond figures depend on the machine.
-import { S, H, attr, op, seg, lerp, inout, critter, STILL, REDUCED, Figure, define, pills, stepFigure, tooltip } from './core.js';
+import { S, H, attr, op, seg, lerp, inout, critter, STILL, REDUCED, Figure, define, pills, stepFigure } from './core.js';
 
 const txt = (p, x, y, text, cls = 't2', size = 12, extra = {}) => S('text', { x, y, class: cls, 'font-size': size, text, ...extra }, p);
 const box = (p, x, y, w, h, cls = 'f-panel s-rule', extra = {}) => S('rect', { x, y, width: w, height: h, rx: 7, class: cls, 'stroke-width': 1.2, ...extra }, p);
@@ -102,9 +102,9 @@ class RsaFactor extends Figure {
     });
     txt(svg, 20, 332, 'green: run in your browser. dashed: √n ÷ 2, estimated', 't3', 9.5);
     this.k = 1;
-    pills(this, SIZES.map(([p, q], i) => [i, `${String(p * q).length} digits`]), 1, (i) => this.run(i));
+    pills(this, SIZES.map(([p, q], i) => [i, `${String(p * q).length} digits`]), 1, (i) => { this.k = i; this.started = true; this.run(i); });
     if (STILL) { SIZES.forEach((_, i) => this.run(i)); this.run(1); } else this.show(1);
-    this.onVisible = (v) => { if (v && !this.started) { this.started = true; this.run(1); } };
+    this.onVisible = (v) => { if (v && !this.started) { this.started = true; this.run(this.k); } };
   }
   show(i) {
     const [p, q] = SIZES[i], n = p * q;
@@ -117,7 +117,8 @@ class RsaFactor extends Figure {
   paintRows() {
     this.rows.forEach(({ d, r, v }, i) => {
       const got = this.res[i], lg = got ? Math.log10(got.tries) : d / 2 - .3;
-      attr(r, { width: (this.X(lg) - 190).toFixed(1), class: got ? 'f-green s-green' : 'f-none s-ink3', 'stroke-dasharray': got ? null : '3 2' });
+      attr(r, { width: (this.X(lg) - 190).toFixed(1), class: got ? 'f-green s-green' : 'f-none s-ink3' });
+      if (got) r.removeAttribute('stroke-dasharray'); else attr(r, { 'stroke-dasharray': '3 2' });
       attr(v, { x: (this.X(lg) + 6).toFixed(1) });
       v.textContent = got ? `${grp(got.tries)} tries, ${got.ms < 1 ? '<1' : Math.round(got.ms)} ms` : `about 10${SUP(Math.round(d / 2 - .3))}`;
     });
@@ -152,7 +153,7 @@ class RsaCycle extends Figure {
     txt(svg, X0 - 8, 40, 'k', 't3', 9.5, { 'text-anchor': 'end' });
     this.lab = txt(svg, X0 - 8, 63, '', 't', 11, { 'text-anchor': 'end' });
     this.cells = Array.from({ length: K }, (_, k) => { box(svg, X0 + k * W + 1, 48, W - 2, 22, 'f-panel s-rule', { rx: 4 }); return txt(svg, X0 + k * W + W / 2, 63, '', 't', 10, mid); });
-    const tip = tooltip(svg), heat = S('g', {}, svg);
+    const heat = S('g', {}, svg);
     for (let m = 0; m < N; m++) for (let k = 1; k <= K; k++) {
       const v = Number(pw(m, k, N));
       S('rect', { x: X0 + (k - 1) * W + 1, y: Y0 + m * RH, width: W - 2, height: RH - 1, class: 'f-ink', 'fill-opacity': (.06 + .8 * v / 32).toFixed(2) }, heat);
@@ -167,10 +168,11 @@ class RsaCycle extends Figure {
       r.addEventListener('pointerenter', () => this.pick(m)); r.addEventListener('pointerdown', () => this.pick(m));
     }
     txt(svg, 20, 374, 'darker = bigger remainder. hover or tap a row to read it.', 't3', 10);
-    pills(this, [[2, 'm = 2'], [5, 'm = 5'], [7, 'm = 7'], [10, 'm = 10']], 7, (m) => this.pick(m));
+    this.bar = pills(this, [[2, 'm = 2'], [5, 'm = 5'], [7, 'm = 7'], [10, 'm = 10']], 7, (m) => this.pick(m));
     this.pick(7);
   }
   pick(m) {
+    this.bar.querySelectorAll('.pill').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === `m = ${m}`)));
     this.lab.textContent = `m = ${m}`;
     this.cells.forEach((c, k) => { c.textContent = pw(m, k + 1, 33); });
     const y = this.Y0 + m * this.RH;
@@ -292,7 +294,7 @@ class RsaToy extends Figure {
     this.note = txt(svg, 300, 222, '', 'hand', 15, mid);
     this.pair = 0;
     const bar = pills(this, PAIRS.map(([p, q], i) => [i, `p, q = ${p}, ${q}`]), 0, (i) => { this.pair = i; this.paint(); });
-    this.input = H('input', { type: 'text', value: 'HELLO', maxlength: 10, 'aria-label': 'Message to encrypt, up to 10 characters', style: 'font:500 14px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--rule-2);border-radius:999px;padding:5px 12px;width:13ch;min-height:30px' }, bar);
+    this.input = H('input', { type: 'text', value: 'HELLO', maxlength: 10, 'aria-label': 'Message to encrypt, up to 10 characters', class: 'fc-text', style: 'width:13ch' }, bar);
     this.input.oninput = () => this.paint();
     this.paint();
   }
