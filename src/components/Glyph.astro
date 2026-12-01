@@ -140,6 +140,13 @@ const { name, size = 52 } = Astro.props
       <rect class="fa" x="33" y="34" width="10" height="9" rx="1.5" />
     </g>
   )}
+  {name === 'key' && (
+    <g>
+      <circle class="k" cx="15" cy="26" r="8" /><circle class="f3" cx="15" cy="26" r="2.4" />
+      <path class="k" d="M23 26h22" />
+      <path class="ka mv" d="M37 26v7 M43 26v5" />
+    </g>
+  )}
   {name === 'cursor' && (
     <g><path class="k" d="M15 15 L6 26 L15 37 M37 15 L46 26 L37 37" /><rect class="fa mv" x="21" y="17" width="10" height="18" /></g>
   )}
