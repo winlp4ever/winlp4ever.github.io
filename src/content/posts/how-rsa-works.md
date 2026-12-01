@@ -110,7 +110,7 @@ Here's the strange part that makes RSA work. Pick a clock, say n = 33, take any 
 <figcaption><b>fig 4</b>Each row is one m, each column one power k; darker cells have bigger remainders. The two green columns, k = 1 and k = 21, match in every row. Hover or tap a row to read its numbers.</figcaption>
 </figure>
 
-Why 21? Because 33 = 3 × 11, and (3 − 1) × (11 − 1) = 20. That number is called φ(n), "phi of n". The rule, worked out by Fermat in the 1600s and generalised by Euler in the 1700s<sup><a href="#src-7">7</a></sup>, is that for n = p × q with two different primes, raising to the power φ(n) + 1 always gives back what you started with:
+Why 21? Because 33 = 3 × 11, and (3 − 1) × (11 − 1) = 20. That number is called φ(n), "phi of n". The rule, worked out by Fermat in the 1600s and generalized by Euler in the 1700s<sup><a href="#src-7">7</a></sup>, is that for n = p × q with two different primes, raising to the power φ(n) + 1 always gives back what you started with:
 
 $$m^{\varphi(n)+1} \bmod n = m$$
 
@@ -155,7 +155,7 @@ $$2790^{2753}$$ has about 9,500 digits, and the powers in a real key have expone
 <figcaption><b>fig 6</b>Step through the bits of the exponent. Green marks the bit being read; the line under the bits shows the power computed so far. Switch to "unlock" for the 12-bit exponent 2753.</figcaption>
 </figure>
 
-The number of multiplications is between one and two times the number of bits. A 2048-bit exponent takes around 3,000 multiplications of 2048-bit numbers, which a laptop does in about a millisecond.
+The number of multiplications is between one and two times the number of bits. A 2048-bit exponent takes around 3,000 multiplications of 2048-bit numbers, which a laptop does in well under a millisecond.
 
 ## why unlocking gives the message back
 
@@ -181,7 +181,7 @@ Fig 7 is a working toy RSA. It turns each character into its ASCII code and lock
 <rsa-toy data-fig data-label="fig 7 · a toy RSA you can type into">
 <p class="fallback">The message HELLO with the key p = 61, q = 53, n = 3233, e = 17, d = 2753. Each letter becomes its character code: H is 72, E is 69, L is 76, O is 79. Each code is locked with m to the power 17 mod 3233 and unlocked with c to the power 2753 mod 3233, giving the letters back. The two Ls lock to the same number, which shows that this textbook RSA leaks repeated letters.</p>
 </rsa-toy>
-<figcaption><b>fig 7</b>Type up to ten characters and switch keys. The middle row is what travels over the wire. Toy keys only: anyone can factor these n in their head.</figcaption>
+<figcaption><b>fig 7</b>Type up to ten characters and switch keys. The middle row is what travels over the wire. Toy keys only.</figcaption>
 </figure>
 
 Type HELLO and look at the two Ls. Same letter in, same number out. An eavesdropper who can't read a single letter can still see which ones repeat, and with enough text, that's enough to guess the rest, the same way you'd crack a newspaper cryptogram.
@@ -204,11 +204,9 @@ This is where you meet RSA every day. When your browser opens an HTTPS page, the
 
 ## is it still safe
 
-Against ordinary computers, yes, as far as anything public shows. The records in fig 3's section are still far below 2048 bits, and last week's rumour came with no factored number. A real break would be easy to prove: publish the two primes of the RSA-2048 challenge number, and anyone can check them by multiplying.
+Against ordinary computers, yes, as far as anything public shows. The records in fig 3's section are still far below 2048 bits, and last week's rumor came with no factored number. A real break would be easy to prove: publish the two primes of the RSA-2048 challenge number, and anyone can check them by multiplying.
 
 The serious long-term threat is quantum computers. In 1994 Peter Shor found a quantum algorithm that factors in polynomial time<sup><a href="#src-13">13</a></sup>. It needs a large, error-corrected quantum computer that doesn't exist yet. That's why NIST published new **post-quantum** standards in 2024, and why the main one for key exchange, ML-KEM, is built on lattice problems rather than factoring<sup><a href="#src-14">14</a></sup>. Browsers already use it alongside the classical methods.
-
-What I find nice about RSA is how little is in it. Two primes, one multiplication, one remainder, one power. Everything else, the padding, the sizes, the protocols, is there because people found ways to attack the simple version.
 
 ## exercises
 
