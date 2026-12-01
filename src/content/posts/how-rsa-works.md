@@ -105,16 +105,16 @@ Here's the strange part that makes RSA work. Pick a clock, say n = 33, take any 
 
 <figure class="wide">
 <rsa-cycle data-fig data-label="fig 4 · powers come round again">
-<p class="fallback">A table of m to the power k, mod 33, for every m from 0 to 32 and every k from 1 to 21. For m = 7 the row reads 7, 16, 13, 25, 10, 4, 28, 31, 19, 1, then repeats: 7, 16, … The 21st column equals the 1st column in every single row. Many rows already repeat at k = 11. For m = 10 the row alternates 10, 1, 10, 1.</p>
+<p class="fallback">A table of m to the power k, mod 33, for every m from 0 to 32 and every k from 1 to 21. For m = 7 the row reads 7, 16, 13, 25, 10, 4, 28, 31, 19, 1, then repeats: 7, 16, … The 21st column equals the 1st column in every single row. For n = 33 every row already repeats at k = 11 too; the note under the next paragraph says why. For m = 10 the row alternates 10, 1, 10, 1.</p>
 </rsa-cycle>
 <figcaption><b>fig 4</b>Each row is one m, each column one power k; darker cells have bigger remainders. The two green columns, k = 1 and k = 21, match in every row. Hover or tap a row to read its numbers.</figcaption>
 </figure>
 
-Why 21? Because 33 = 3 × 11, and (3 − 1) × (11 − 1) = 20. That number is called φ(n), "phi of n". The rule, worked out by Fermat and then Euler in the 1700s<sup><a href="#src-7">7</a></sup>, is that for n = p × q with two different primes, raising to the power φ(n) + 1 always gives back what you started with:
+Why 21? Because 33 = 3 × 11, and (3 − 1) × (11 − 1) = 20. That number is called φ(n), "phi of n". The rule, worked out by Fermat in the 1600s and generalised by Euler in the 1700s<sup><a href="#src-7">7</a></sup>, is that for n = p × q with two different primes, raising to the power φ(n) + 1 always gives back what you started with:
 
 $$m^{\varphi(n)+1} \bmod n = m$$
 
-And the cycle keeps going: power 41 = 2 × 20 + 1 gives m back too, and so does any power that's a multiple of 20, plus 1.<span class="sn">Many rows come back even sooner, at 11. The smallest exponent that works for every row is called the Carmichael function, λ(33) = 10. Some libraries use λ instead of φ; it gives a smaller d that works just as well.</span>
+And the cycle keeps going: power 41 = 2 × 20 + 1 gives m back too, and so does any power that's a multiple of 20, plus 1.<span class="sn">In fig 4 every row comes back even sooner, at 11. The smallest exponent that works for every row is called the Carmichael function, here λ(33) = 10, and φ is always a multiple of λ, which is why φ + 1 works too. φ is the textbook choice. Some libraries use λ instead; it gives a smaller d that works just as well.</span>
 
 That's the trick. If I can find two numbers e and d with e × d = (a multiple of φ) + 1, then raising to e and then raising to d is the same as raising to φ + 1, or 2φ + 1, or some kφ + 1, which gives m back. e scrambles, d unscrambles. And working out φ needs p and q, which is exactly what fig 3 says nobody can get from n.
 
