@@ -150,6 +150,13 @@ const { name, size = 52 } = Astro.props
   {name === 'cursor' && (
     <g><path class="k" d="M15 15 L6 26 L15 37 M37 15 L46 26 L37 37" /><rect class="fa mv" x="21" y="17" width="10" height="18" /></g>
   )}
+  {name === 'goldilocks' && (
+    <g>
+      <path class="k3" d="M6 42 C18 42 24 24 32 24 C40 24 42 42 48 42" />
+      <path class="ka mv" d="M6 42 C10 42 14 10 20 10 C28 10 34 42 46 42" />
+      <path class="k3" d="M4 46h44" />
+    </g>
+  )}
 </svg>
 <style>
   .glyph-svg { overflow: visible; display: block; }
