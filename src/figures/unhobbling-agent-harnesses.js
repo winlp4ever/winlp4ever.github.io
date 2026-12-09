@@ -40,10 +40,10 @@ class UhFit extends Figure {
     const s = lerp(OLD.p, NEW.p, inout(seg(t, 6.4, 8.2)));
     attr(this.dot, { cx: px(s), cy: py(score(NEW, s)) }); op(this.dot, seg(t, 4.8, 5.3));
     const end = t >= 8.2;
-    attr(this.dotLab, { x: px(s) + (end ? 12 : 12), y: py(score(NEW, s)) + (end ? -10 : 4) });
+    attr(this.dotLab, { x: px(s) + 12, y: py(score(NEW, s)) + (end ? -10 : 4) });
     this.dotLab.textContent = end ? 'the new peak' : 'same harness, newer model';
     op(this.dotLab, t < 6.2 ? seg(t, 5, 5.5) : t < 8.2 ? 1 - seg(t, 6.2, 6.5) : seg(t, 8.2, 8.6));
-    drawOn(this.arrow, seg(t, 6.2, 7.2)); op(this.arrowLab, seg(t, 6.6, 7.2));
+    drawOn(this.arrow, seg(t, 6.2, 7.2)); op(this.arrow, seg(t, 6.2, 6.3)); op(this.arrowLab, seg(t, 6.6, 7.2));
   }
 }
 
@@ -125,7 +125,7 @@ class UhCost extends Figure {
   }
 }
 
-// ── fig 4 · a budget that is too small ─────────────────────────────────────
+// ── fig 8 · a budget that is too small ─────────────────────────────────────
 // 18 shifts x the last 5 tickets of each. Only the totals are published, so the
 // resolved tickets are filled shift by shift, not where they really fell.
 class UhBudget extends Figure {
@@ -150,7 +150,7 @@ class UhBudget extends Figure {
   }
 }
 
-// ── the prompt that got cut ────────────────────────────────────────────────
+// ── fig 4 · the prompt that got cut ────────────────────────────────────────────────
 // Line widths are random; the share kept (6 of 36 lines) matches "over 80% removed".
 class UhPrompt extends Figure {
   constructor() { super(); this.duration = 7.5; this.poster = 7.5 }
@@ -189,7 +189,7 @@ class UhPrompt extends Figure {
   }
 }
 
-// ── the two Fermat runs ────────────────────────────────────────────────────
+// ── fig 5 · the two Fermat runs ────────────────────────────────────────────────────
 const FLT = [
   ['wall-clock time', 264, 28.7, '11 days', '28.7 hours'],
   ['output tokens', 6, 2, '≈ 6 billion', '≈ 2 billion'],
@@ -221,7 +221,7 @@ class UhFlt extends Figure {
   }
 }
 
-// ── a mandatory specialist ─────────────────────────────────────────────────
+// ── fig 6 · a mandatory specialist ─────────────────────────────────────────────────
 // The number of lookups is illustrative; the costs per ticket are Martin's.
 const CL = 70, SP = 300, DB = 520;
 const TEAM = [
@@ -242,10 +242,10 @@ class UhTeam extends Figure {
       S('rect', { x: DB - 6, y: y - 16, width: 64, height: 32, rx: 4, class: 'f-panel s-ink3', 'stroke-width': 1.2 }, svg);
       S('text', { x: DB + 26, y: y + 5, class: 't', 'font-size': 12, 'text-anchor': 'middle', text: 'orders' }, svg);
       const dots = TEAM[li].map(([, , , , dup]) => S('circle', { r: 5, class: dup ? 'f-ochre' : 'f-ink2' }, svg));
-      const done = S('text', { x: DB + 26, y: y + 40, class: 't', 'font-size': 12, 'text-anchor': 'middle', text: cost }, svg);
+      const done = S('text', { x: 580, y: y + 40, class: 't', 'font-size': 12, 'text-anchor': 'end', text: cost }, svg);
       return { y, dots, done };
     });
-    this.again = S('text', { x: 330, y: 70, class: 'hand', 'font-size': 17, text: 'looks it up again' }, svg);
+    this.again = S('text', { x: 330, y: 58, class: 'hand', 'font-size': 17, text: 'looks it up again', style: HALO }, svg);
   }
   label(t) { return t < 5.5 ? 'the specialist works' : 'the lead checks for itself' }
   render(t) {
@@ -262,7 +262,7 @@ class UhTeam extends Figure {
   }
 }
 
-// ── three kinds of limit ───────────────────────────────────────────────────
+// ── fig 7 · three kinds of limit ───────────────────────────────────────────────────
 const LIM = [
   ['hidden limit', .62, null, 'cut off mid-task'],
   ['shown, too small', .4, .47, 'wraps up early with notes'],
@@ -298,7 +298,7 @@ class UhLimits extends Figure {
   }
 }
 
-// ── remove, keep, add ──────────────────────────────────────────────────────
+// ── fig 9 · remove, keep, add ──────────────────────────────────────────────────────
 const KEEP = [
   ['remove', '✕', ['"double-check your work"', 'a reviewer after every step', 'scripted reasoning in tags', 'fixed step lists and old rules', 'overlapping narrow tools', 'mandatory sub-agents', 'IMPORTANT, MUST, CRITICAL', 'budgets too small for the task']],
   ['keep', '●', ['one final check against clear completion criteria', 'a cap on retries', 'narrow tools that enforce a boundary', 'hard limits as backstops', 'required approvals']],

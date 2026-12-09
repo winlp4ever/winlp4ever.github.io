@@ -49,7 +49,7 @@ For Opus 5 and Fable 5, Anthropic deleted over 80% of Claude Code's system promp
 
 <figure class="wide">
 <uh-prompt data-fig data-label="fig 4 · the prompt that got cut">
-<p class="fallback">On the left, Claude Code's system prompt drawn as 36 lines; 30 of them fade out and the remaining six move up, for over 80% removed with no loss on coding evaluations. On the right, the TodoWrite tool description, about 9,100 characters of examples and when-to-use lists, is replaced by a two-line description, a status enum with pending, in_progress and completed, and one rule: only one task in progress at a time.</p>
+<p class="fallback">On the left, Claude Code's system prompt drawn as 36 lines; 30 of them fade and the remaining six stay, darkened, for over 80% removed with no loss on coding evaluations. On the right, the TodoWrite tool description, about 9,100 characters of examples and when-to-use lists, is replaced by a two-line description, a status enum with pending, in_progress and completed, and one rule: only one task in progress at a time.</p>
 </uh-prompt>
 <figcaption><b>fig 4</b>Rules gave way to judgment, and examples to a small interface. <span class="m">Thariq Shihipar's post on the Claude Code rewrite<sup><a href="#src-10">10</a></sup>. The line counts are illustrative; the 80% and the 9,100 characters are from the post.</span></figcaption>
 </figure>
