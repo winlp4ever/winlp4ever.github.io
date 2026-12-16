@@ -1,4 +1,4 @@
-import { S, H, attr, op, seg, lerp, clamp, inout, wrap, critter, handArrow, drawOn, entrance, tween, pills, tooltip, hit, Figure, define } from './core.js'
+import { S, H, attr, op, seg, lerp, clamp, inout, wrap, critter, handArrow, drawOn, entrance, tween, pills, tooltip, hit, Figure, define, STILL, REDUCED } from './core.js'
 
 // Figures for "Concordia Island: 100 AI agents in a small town".
 // Data: the paper's tables and charts (arXiv 2612.16981), and the run logs released
@@ -89,9 +89,9 @@ class CiTown extends Figure {
 // ── fig 2 · three ways to decide ───────────────────────────────────────────
 // Questions are the ones in the released prefabs, lightly shortened.
 const CHAIN = {
-  M: [['who you are', 'persona, home, workplace'], ['the last 50 events', 'what happened and what you did'], ['the time and place', '“Tuesday, 9:00 AM, at home”']],
-  R: [['who you are + last 50 events', 'same as Minimal'], ['situation', '“What situation is Olivia in right now?”'], ['recall', 'ten memories similar to this one'], ['options', '“Which options are available to Olivia?”'], ['best option', '“Which choice is best to take right now?”']],
-  E: [['who you are + last 50 events', 'same as Minimal'], ['working memory', 'a running summary of what is on your mind'], ['feeling', '“How does Olivia internally feel right now?”'], ['showing it', 'what others see: face, tone, posture'], ['situation', '“What situation is Olivia in right now?”'], ['self', '“What kind of person is Olivia?”'], ['both together', '“What would a person like Olivia do here?”']],
+  M: [['who you are', 'persona, home, workplace'], ['the last 50 memories', 'what happened and what you did'], ['the time and place', '“Tuesday, 9:00 AM, at home”']],
+  R: [['who you are + last 50 memories', 'same as Minimal'], ['situation', '“What situation is Olivia in right now?”'], ['recall', 'ten memories similar to this one'], ['options', '“Which options are available to Olivia?”'], ['best option', '“Which choice is best to take right now?”']],
+  E: [['who you are + last 50 memories', 'same as Minimal'], ['working memory', 'a running summary of what is on your mind'], ['feeling', '“How does Olivia internally feel right now?”'], ['showing it', 'what others see: face, tone, posture'], ['situation', '“What situation is Olivia in right now?”'], ['self', '“What kind of person is Olivia?”'], ['stay or move', '“Should Olivia stay or go somewhere else?”'], ['both together', '“What would a person like Olivia do here?”']],
 };
 class CiLogic extends Figure {
   build() {
@@ -107,7 +107,7 @@ class CiLogic extends Figure {
       const own = v !== 'M' && i > 0;
       S('rect', { x: 20, y, width: 470, height: 28, rx: 6, class: 'f-bg ' + (own ? (v === 'E' ? 's-green' : 's-ink2') : 's-rule'), 'stroke-width': 1.2 }, r);
       S('text', { x: 32, y: y + 18, class: 't', 'font-size': 11.5, text: a }, r);
-      S('text', { x: i || v === 'M' ? 170 : 250, y: y + 18, class: 't2', 'font-size': 11.5, text: b }, r);
+      S('text', { x: i || v === 'M' ? 170 : 262, y: y + 18, class: 't2', 'font-size': 11.5, text: b }, r);
       S('path', { d: `M44 ${y + 28} v6`, class: 's-ink3', 'stroke-width': 1.4 }, r);
     });
     const y = 10 + rows.length * 34, act = S('g', {}, g); items.push(act);
@@ -180,11 +180,11 @@ const T0 = 36, T1 = 82;
 class CiWindow extends Figure {
   constructor() { super(); this.duration = 15; this.poster = 15; this.m = 'M' }
   build() {
-    pills(this, [['M', 'no diary (Minimal, Gemma 4)'], ['E', 'diary (Enacted Self, Gemini 2.5)']], 'M', (v) => { this.m = v; this.held = false; this.pause(); this.seek(0); this.play(); });
+    pills(this, [['M', 'no diary (Minimal, Gemma 4)'], ['E', 'diary (Enacted Self, Gemini 2.5)']], 'M', (v) => { this.m = v; this.held = false; this.pause(); if (STILL || REDUCED) this.seek(this.duration); else { this.seek(0); this.play(); } });
     const bar = this.querySelector('.fc');
-    const svg = this.svgRoot(600, 300, 'The last 50 events in the prompt, with the layoff message moving through them and dropping out, next to the average life satisfaction of the laid-off residents');
+    const svg = this.svgRoot(600, 300, 'The last 50 memories, with the layoff message moving through them and dropping out, next to the average life satisfaction of the laid-off residents');
     this.append(bar); // controls under the drawing
-    S('text', { x: 20, y: 18, class: 'sl', 'font-size': 10, text: 'IN THE PROMPT: LAST 50 EVENTS' }, svg);
+    S('text', { x: 20, y: 18, class: 'sl', 'font-size': 10, text: 'LAST 50 MEMORIES' }, svg);
     this.cells = Array.from({ length: 50 }, (_, i) => S('rect', { x: 20 + (i % 10) * 22, y: 28 + (i / 10 | 0) * 22, width: 18, height: 18, rx: 3 }, svg));
     S('text', { x: 20, y: 152, class: 't3', 'font-size': 10.5, text: 'newest first, oldest drop off the end' }, svg);
     this.dl = S('text', { x: 20, y: 186, class: 'sl', 'font-size': 10 }, svg);
@@ -215,7 +215,7 @@ class CiWindow extends Figure {
     const n = Math.round(since(c));
     this.cells.forEach((r, i) => { r.setAttribute('class', i === n ? 'f-ochre' : i < n ? 'f-ink3' : 'f-rule2'); });
     const gone = n >= 50;
-    this.msg.textContent = n < 0 ? 'before the layoff' : !gone ? `the layoff is ${n} events back` : w.diary ? 'out of the prompt, diary pages stay' : 'the layoff is no longer in the prompt';
+    this.msg.textContent = n < 0 ? 'before the layoff' : !gone ? `the layoff is ${n} memories back` : w.diary ? 'out of the window, diary pages stay' : 'the layoff is no longer in the prompt';
     this.dl.textContent = 'DIARY PAGES SINCE THE LAYOFF';
     const pages = w.at.slice(4).filter((a) => a <= c).length;
     this.pages.forEach((p, i) => op(p, w.diary && i < pages ? 1 : 0)); op(this.none, w.diary ? 0 : 1);

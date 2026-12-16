@@ -1,28 +1,28 @@
 ---
 title: "Concordia Island: 100 AI agents in a small town"
 date: 2026-12-16T12:00:00Z
-description: Google DeepMind had 100 AI agents live in a simulated town for about two weeks and answer psychology questionnaires. This post covers how they decide what to do, how they react to a layoff or a mugging, and what the released logs show about their memory.
+description: Google DeepMind had 100 AI agents live in a simulated town, in five groups of 20, for about two weeks and answer psychology questionnaires. This post covers how they decide what to do, how they react to a layoff or a mugging, and what the released logs show about their memory.
 tags: [ai, agents, psychology, paper]
 category: ai
 glyph: island
 figures: 8
 ---
 
-This morning I saw someone share Concordia Island, a Google DeepMind paper<sup><a href="#src-1">1</a></sup>, and I find it really interesting. The authors put 100 AI agents in a simulated town for about two weeks. Each one has a home, a job and childhood memories, and regularly fills in questionnaires that psychologists use on people. On day 6, half of them lose their job or get mugged, depending on the run.
+This morning I saw someone share Concordia Island, a Google DeepMind paper<sup><a href="#src-1">1</a></sup>, and I find it really interesting. The authors put 100 AI agents in a simulated town for about two weeks, split into five groups of 20 that each get their own copy of it. Each agent has a home, a job and childhood memories, and regularly fills in questionnaires that psychologists use on people. On day 6, half of them lose their job or get mugged, depending on the run.
 
 DeepMind also released code and logs, so some numbers below come from the paper and others are computed from those logs<sup><a href="#src-2">2</a></sup>. **In one run, laid-off agents report being nearly as satisfied as before by day 9, and 31 of the 50 never leave home again.**
 
 ## the town
 
-A day has eight steps of two hours, starting at 7 am. At each step a resident sees what's around them, decides what to do and talks to whoever is in the same place. News travels by conversation: if something happens at the market, you hear about it by being there or from someone who was.
+A day has eight steps of two hours, starting at 7 am. At each step a resident sees what's around them, decides what to do and talks to whoever from their group of 20 is in the same place. News travels by conversation: if something happens at the market, you hear about it by being there or from someone who was.
 
 One resident is Olivia Welch, who works at the restaurant. On day 6, a Tuesday, she gets a video call from HR at 7 am telling her that an AI agent is taking over her job. 49 other residents get the same call. That night her diary says "The day has been... different."
 
 <figure class="wide">
 <ci-town data-fig data-label="fig 1 · three days in town">
-<p class="fallback">A replay of where 100 residents were every two hours, from Monday 7 am to Wednesday 9 pm. On Monday at 1 pm, 37 of the 50 who will be laid off and 42 of the 50 who will keep their job are out, at work, in shops or at the café. On Tuesday at 7 am, 50 residents are told their job has been replaced by an AI agent. On Tuesday at 1 pm only 2 of those 50 are away from home, against 43 of the 50 who kept their job. Wednesday looks the same.</p>
+<p class="fallback">A replay of where 100 residents were every two hours, with five separate groups of 20 drawn on one map, from Monday 7 am to Wednesday 9 pm. On Monday at 1 pm, 37 of the 50 who will be laid off and 42 of the 50 who will keep their job are out, at work, in shops or at the café. On Tuesday at 7 am, 50 residents are told their job has been replaced by an AI agent. On Tuesday at 1 pm only 2 of those 50 are away from home, against 43 of the 50 who kept their job. Wednesday looks the same.</p>
 </ci-town>
-<figcaption><b>fig 1</b>On Tuesday at 1 pm, 2 of the 50 laid-off residents are away from home, against 43 of the 50 who kept their job. <span class="m">Positions come from a released run, Gemini 2.5 Flash with Enacted Self<sup><a href="#src-2">2</a></sup>. I drew the map. "Elsewhere" covers the town square and other people's homes.</span></figcaption>
+<figcaption><b>fig 1</b>On Tuesday at 1 pm, 2 of the 50 laid-off residents are away from home, against 43 of the 50 who kept their job. <span class="m">Positions come from a released run, Gemini 2.5 Flash with Enacted Self<sup><a href="#src-2">2</a></sup>. I drew the map, and it overlays the five groups, so residents shown in the same place may be in different copies of the town. "Elsewhere" covers the town square and other people's homes.</span></figcaption>
 </figure>
 
 ## decision logics
@@ -31,9 +31,9 @@ The paper runs the same 100 residents with five models and three "decision logic
 
 <figure class="wide">
 <ci-logic data-fig data-label="fig 2 · steps before an action">
-<p class="fallback">Three decision logics. Minimal: the prompt holds the persona, the last 50 events, the time and place, and the model acts in one call. Rational Choice adds four steps: what is the situation, similar memories, which options are available, which is best. Enacted Self adds six: a working memory, how the resident feels inside, what they show to others, what situation this is, what kind of person they are, and what a person like them would do here. Rational and Enacted Self also write a diary once a day, and every page stays in every later prompt.</p>
+<p class="fallback">Three decision logics. Minimal: the prompt holds the persona, the last 50 memories, the time and place, and the model acts in one call. Rational Choice adds four steps: what is the situation, similar memories, which options are available, which is best. Enacted Self adds seven: a working memory, how the resident feels inside, what they show to others, what situation this is, what kind of person they are, whether to stay or go somewhere else, and what a person like them would do here. Rational and Enacted Self also write a diary once a day, and every page stays in every later prompt.</p>
 </ci-logic>
-<figcaption><b>fig 2</b>Minimal makes one model call per action. Rational Choice adds four steps before it and Enacted Self adds six. <span class="m">Steps and questions are shortened from the released code<sup><a href="#src-3">3</a></sup>. The Rational diary is dashed because the paper says only Enacted Self remembers its diary, while the released Rational run has diary pages in memory too.</span></figcaption>
+<figcaption><b>fig 2</b>Minimal makes one model call per action. Rational Choice adds four steps before it and Enacted Self adds seven. <span class="m">Steps and questions are shortened from the released code<sup><a href="#src-3">3</a></sup>. The Rational diary is dashed because the paper says only Enacted Self remembers its diary, while the released Rational run has diary pages in memory too.</span></figcaption>
 </figure>
 
 Enacted Self is the authors' own design. It draws on the theory of constructed emotion and on March and Olsen's "logic of appropriateness", which says people often act by asking what someone like them would do in this situation.
@@ -59,14 +59,14 @@ I traced the layoff message for 49 of the 50 laid-off residents in the Gemma 4 l
 
 <figure class="wide">
 <ci-window data-fig data-label="fig 4 · the 50-memory window">
-<p class="fallback">A grid of the 50 most recent events in the prompt. The layoff message enters on day 6 and is pushed back by about two events per step. Without a diary (Minimal, Gemma 4) it drops out on the evening of day 8; average life satisfaction of the laid-off residents goes from 2.6 at the survey just before to 3.8 at the next one. With a diary (Enacted Self, Gemini 2.5 Flash) the message drops out even earlier, on day 7, but a diary page is added each day and stays in the prompt, and life satisfaction stays near 1.</p>
+<p class="fallback">A grid of an agent's 50 most recent memories. The layoff message enters on day 6 and is pushed back by two to four memories per step. Without a diary (Minimal, Gemma 4) it drops out on the evening of day 8; average life satisfaction of the laid-off residents goes from 2.6 at the survey just before to 3.8 at the next one. With a diary (Enacted Self, Gemini 2.5 Flash) the message drops out even earlier, on day 7, but a diary page is added each day and stays in the prompt, and life satisfaction stays near 1.</p>
 </ci-window>
-<figcaption><b>fig 4</b>Average satisfaction in the Minimal run goes from 2.6 to 3.8 between the surveys on either side of the message leaving the prompt. <span class="m">Computed from two released runs<sup><a href="#src-2">2</a></sup>, which use different models: median position of the message, average score of laid-off residents. Survey times are estimates, good to a step or two, because the survey counter skips some steps.</span></figcaption>
+<figcaption><b>fig 4</b>Average satisfaction in the Minimal run goes from 2.6 to 3.8 between the surveys on either side of the message leaving the prompt. <span class="m">Computed from two released runs<sup><a href="#src-2">2</a></sup>, which use different models: median position of the message, average score of laid-off residents. Survey times are estimates, good to a step or two, because the survey counter skips some steps. Only events are shown to the agent: all 50 entries in the Minimal run, about 31 of 50 in the Enacted Self run, where the rest are notes on its feelings.</span></figcaption>
 </figure>
 
 Enacted Self agents also write a diary page once a day, and the code puts every page in every later prompt. In the Gemini 2.5 run, 49 of the 50 laid-off residents mention the layoff or their job in the first page they write after it. A week later Olivia writes: "The most notable event of today, once again, is the absence of the restaurant routine."
 
-I think the diary explains a good part of why Enacted Self stays sad. The paper credits its emotion and identity steps, and has no run that separates them from the diary. Enacted Self without a diary, or Minimal with one, would test it.
+I think the diary explains a good part of why Enacted Self stays sad, but the released code has a second route: before working out how it feels, the agent also searches its whole memory for related entries, and that can bring the layoff message back. Minimal has neither. The paper credits the emotion and identity steps and has no run that separates them from these two. Giving Minimal a diary, then memory search, would show what each one adds.
 
 ## time away from home
 
